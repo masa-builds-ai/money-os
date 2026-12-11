@@ -1,0 +1,1547 @@
+
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0c1421">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>MONEY OS</title>
+<style>
+*{box-sizing:border-box}
+:root{
+ --bg:#0c1421;
+ --panel:#142031;
+ --input:#101b2b;
+ --text:#eef4ff;
+ --muted:#a9b9cf;
+ --line:#2b3a50;
+ --green:#86efac;
+ --red:#fb7185;
+ color-scheme:dark;
+}
+body.light{
+ --bg:#f4f5f7;
+ --panel:#fff;
+ --input:#f1f3f6;
+ --text:#172033;
+ --muted:#667085;
+ --line:#dce1e8;
+ --green:#15803d;
+ --red:#be123c;
+ color-scheme:light;
+}
+body{
+ margin:0;
+ background:var(--bg);
+ color:var(--text);
+ font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+}
+main{
+ max-width:600px;
+ margin:auto;
+ padding:24px 18px 45px;
+}
+header{
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ gap:10px;
+}
+h1{
+ margin:0;
+ font-size:29px;
+ letter-spacing:-1px;
+}
+h2{
+ margin:0 0 15px;
+ font-size:18px;
+}
+small,.muted{
+ color:var(--muted);
+ font-size:12px;
+}
+.version{
+ color:var(--muted);
+ font-size:11px;
+ margin-top:5px;
+}
+.controls{
+ display:flex;
+ gap:6px;
+ flex-shrink:0;
+}
+button,input,select,textarea{
+ font:inherit;
+}
+button{
+ border:1px solid var(--line);
+ background:var(--panel);
+ color:var(--text);
+ border-radius:12px;
+ padding:12px;
+ cursor:pointer;
+}
+button:active{opacity:.65}
+button:disabled{
+ opacity:.4;
+ cursor:default;
+}
+.controls button{
+ border-radius:999px;
+ padding:8px 11px;
+ font-size:12px;
+ font-weight:600;
+ white-space:nowrap;
+}
+.card{
+ margin-top:16px;
+ padding:18px;
+ border:1px solid var(--line);
+ border-radius:18px;
+ background:var(--panel);
+}
+.section{margin-top:26px}
+.row{
+ display:flex;
+ align-items:center;
+ gap:8px;
+}
+.between{justify-content:space-between}
+.grid{
+ display:grid;
+ grid-template-columns:repeat(2,minmax(0,1fr));
+ gap:10px;
+}
+.month-row{
+ display:flex;
+ align-items:center;
+ gap:8px;
+}
+.month-row button{
+ flex-shrink:0;
+ min-width:40px;
+ padding:10px;
+}
+.month-row input{
+ flex:1;
+ width:0;
+ text-align:center;
+}
+.balance-label{
+ margin-top:20px;
+ color:var(--muted);
+ font-size:13px;
+}
+.balance{
+ margin:8px 0 18px;
+ font-size:35px;
+ font-weight:800;
+ letter-spacing:-1px;
+ font-variant-numeric:tabular-nums;
+ overflow-wrap:anywhere;
+}
+.summary{
+ padding-top:16px;
+ border-top:1px solid var(--line);
+}
+.summary-amount{
+ margin-top:7px;
+ font-size:23px;
+ font-weight:750;
+ font-variant-numeric:tabular-nums;
+ overflow-wrap:anywhere;
+}
+.income-color{color:var(--green)}
+.expense-color{color:var(--red)}
+.quick-actions{margin-top:12px}
+.quick-actions button{
+ padding:14px 8px;
+ font-weight:700;
+}
+.primary{
+ background:var(--text);
+ color:var(--bg);
+ border-color:var(--text);
+ font-weight:700;
+}
+label{
+ display:block;
+ color:var(--muted);
+ font-size:12px;
+ margin:14px 0 7px;
+}
+input,select,textarea{
+ width:100%;
+ min-width:0;
+ border:1px solid var(--line);
+ border-radius:10px;
+ background:var(--input);
+ color:var(--text);
+ padding:12px;
+ font-size:16px;
+}
+input[type="date"],input[type="month"]{
+ min-height:46px;
+}
+select{
+ appearance:none;
+ -webkit-appearance:none;
+ padding-right:40px;
+ background-image:
+  linear-gradient(45deg,transparent 50%,var(--text) 50%),
+  linear-gradient(135deg,var(--text) 50%,transparent 50%);
+ background-position:
+  calc(100% - 18px) 50%,
+  calc(100% - 12px) 50%;
+ background-size:6px 6px,6px 6px;
+ background-repeat:no-repeat;
+}
+textarea{
+ resize:vertical;
+ min-height:76px;
+}
+.type-buttons{
+ display:grid;
+ grid-template-columns:1fr 1fr;
+ gap:8px;
+}
+.type-buttons .selected{
+ background:var(--text);
+ color:var(--bg);
+ font-weight:700;
+}
+.form-actions{margin-top:16px}
+.full{
+ width:100%;
+ margin-top:10px;
+}
+.small-button{
+ font-size:12px;
+ padding:9px;
+}
+.category-manager{
+ background:var(--input);
+ border:1px solid var(--line);
+ border-radius:12px;
+ padding:12px;
+ margin-top:10px;
+}
+.category-edit{
+ display:flex;
+ align-items:center;
+ gap:6px;
+ padding:9px 0;
+ border-bottom:1px solid var(--line);
+}
+.category-edit input{
+ flex:1;
+ min-width:0;
+}
+.category-edit button{
+ flex-shrink:0;
+ font-size:12px;
+ padding:9px;
+}
+.category-add{
+ display:flex;
+ gap:6px;
+ margin-top:12px;
+}
+.category-add input{
+ flex:1;
+ min-width:0;
+}
+.category-add button{
+ flex-shrink:0;
+ font-size:12px;
+}
+.danger{color:var(--red)}
+.hint{
+ color:var(--muted);
+ font-size:12px;
+ line-height:1.7;
+ margin:10px 0 0;
+}
+.category-stat{
+ margin-bottom:18px;
+}
+.category-stat:last-child{margin-bottom:0}
+.category-stat-top{
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ gap:10px;
+ font-size:14px;
+}
+.category-stat-top span{
+ overflow-wrap:anywhere;
+}
+.category-stat-top strong{
+ flex-shrink:0;
+}
+.bar{
+ height:7px;
+ background:var(--line);
+ border-radius:20px;
+ overflow:hidden;
+ margin-top:8px;
+}
+.bar-fill{
+ height:100%;
+ background:var(--green);
+ border-radius:20px;
+}
+.transaction{
+ padding:15px 0;
+ border-bottom:1px solid var(--line);
+}
+.transaction:first-child{padding-top:0}
+.transaction:last-child{
+ border-bottom:0;
+ padding-bottom:0;
+}
+.transaction-main{
+ display:flex;
+ justify-content:space-between;
+ align-items:flex-start;
+ gap:12px;
+}
+.transaction-name{
+ font-size:16px;
+ font-weight:700;
+ overflow-wrap:anywhere;
+}
+.transaction-amount{
+ font-size:18px;
+ font-weight:750;
+ flex-shrink:0;
+ font-variant-numeric:tabular-nums;
+}
+.transaction-detail{
+ font-size:12px;
+ color:var(--muted);
+ margin-top:6px;
+ line-height:1.6;
+ white-space:pre-wrap;
+ overflow-wrap:anywhere;
+}
+.transaction-actions{
+ display:flex;
+ justify-content:flex-end;
+ gap:6px;
+ margin-top:10px;
+}
+.transaction-actions button{
+ font-size:12px;
+ padding:7px 12px;
+}
+.empty{
+ padding:20px 0;
+ text-align:center;
+ color:var(--muted);
+ font-size:14px;
+ line-height:1.7;
+}
+.tools{
+ display:flex;
+ gap:8px;
+}
+.tools button{
+ flex:1;
+ font-size:12px;
+}
+.footer{
+ margin-top:35px;
+ text-align:center;
+ line-height:1.9;
+}
+#toast{
+ position:fixed;
+ left:50%;
+ bottom:25px;
+ transform:translateX(-50%);
+ max-width:90%;
+ width:max-content;
+ background:var(--text);
+ color:var(--bg);
+ padding:12px 18px;
+ border-radius:12px;
+ font-size:13px;
+ text-align:center;
+ z-index:100;
+ display:none;
+}
+#storageWarning{
+ border:1px solid var(--red);
+ color:var(--red);
+ line-height:1.7;
+}
+[hidden]{display:none!important}
+@media(max-width:360px){
+ h1{font-size:24px}
+ .controls button{padding:7px 9px}
+ .summary-amount{font-size:19px}
+ .balance{font-size:29px}
+ .transaction-amount{font-size:16px}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+ <div>
+  <h1>MONEY OS</h1>
+  <small>Track. Save. Grow.</small>
+  <div class="version">v1.0.0</div>
+ </div>
+ <div class="controls">
+  <button id="langBtn" onclick="toggleLang()">EN</button>
+  <button id="themeBtn" onclick="toggleTheme()">ライト</button>
+ </div>
+</header>
+
+<div class="card" id="storageWarning" hidden></div>
+
+<section class="card">
+ <div class="month-row">
+  <button id="prevMonth" onclick="moveMonth(-1)" aria-label="前の月">‹</button>
+  <input id="monthPicker" type="month" min="1900-01" max="9999-12" onchange="changeMonth()">
+  <button id="nextMonth" onclick="moveMonth(1)" aria-label="次の月">›</button>
+ </div>
+ <div class="balance-label" data-t="netCashFlow"></div>
+ <div class="balance" id="balance">¥0</div>
+ <div class="grid summary">
+  <div>
+   <small data-t="income"></small>
+   <div class="summary-amount income-color" id="incomeTotal">¥0</div>
+  </div>
+  <div>
+   <small data-t="expense"></small>
+   <div class="summary-amount expense-color" id="expenseTotal">¥0</div>
+  </div>
+ </div>
+ <p class="hint" data-t="balanceHint"></p>
+</section>
+
+<div class="grid quick-actions">
+ <button class="primary" id="addIncomeBtn" onclick="openForm('income')" data-t="addIncome"></button>
+ <button id="addExpenseBtn" onclick="openForm('expense')" data-t="addExpense"></button>
+</div>
+
+<section class="card" id="entryCard" hidden>
+ <h2 id="entryTitle"></h2>
+
+ <form id="entryForm">
+  <div class="type-buttons">
+   <button type="button" id="incomeType" onclick="setType('income')" data-t="income"></button>
+   <button type="button" id="expenseType" onclick="setType('expense')" data-t="expense"></button>
+  </div>
+
+  <label for="amount" data-t="amount"></label>
+  <input id="amount" type="number" inputmode="numeric" min="1" max="10000000000" step="1" required placeholder="0">
+
+  <label for="entryDate" data-t="date"></label>
+  <input id="entryDate" type="date" min="1900-01-01" max="9999-12-31" required>
+
+  <label for="category" data-t="category"></label>
+  <select id="category"></select>
+
+  <button type="button" class="full small-button" id="manageBtn" onclick="toggleManager()" aria-expanded="false" aria-controls="categoryManager"></button>
+
+  <div class="category-manager" id="categoryManager" hidden>
+   <div id="categoryEditor"></div>
+   <div class="category-add">
+    <input id="newCategory" maxlength="50" autocomplete="off">
+    <button type="button" onclick="addCategory()" data-t="add"></button>
+   </div>
+   <p class="hint" data-t="categoryHint"></p>
+  </div>
+
+  <label for="note" data-t="note"></label>
+  <textarea id="note" maxlength="200"></textarea>
+
+  <div class="grid form-actions">
+   <button type="button" onclick="closeForm()" data-t="cancel"></button>
+   <button type="submit" id="saveEntryBtn" class="primary" data-t="save"></button>
+  </div>
+ </form>
+</section>
+
+<section class="section">
+ <h2 data-t="expensesByCategory"></h2>
+ <div class="card" id="categoryStats"></div>
+</section>
+
+<section class="section">
+ <h2 data-t="transactions"></h2>
+ <div class="card" id="transactions"></div>
+</section>
+
+<section class="section">
+ <h2 data-t="data"></h2>
+ <div class="tools">
+  <button id="exportBtn" onclick="exportData()" data-t="backup"></button>
+  <button onclick="document.getElementById('importFile').click()" data-t="restore"></button>
+ </div>
+ <input id="importFile" type="file" accept=".json,application/json" hidden>
+ <p class="hint" data-t="privacy"></p>
+ <p class="hint" data-t="backupHint"></p>
+</section>
+
+<footer class="footer muted">
+ MONEY OS<br>
+ DAY 12 / 100 · 2026.12.11<br>
+ Build. Learn. Repeat.
+</footer>
+</main>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+"use strict";
+
+const KEY="money_os_v1";
+const VERSION="1.0.0";
+const MAX_AMOUNT=10000000000;
+const MAX_RECORDS=100000;
+const NO_CATEGORY="__none";
+const $=id=>document.getElementById(id);
+const types=["income","expense"];
+
+const words={
+ ja:{
+  netCashFlow:"月間収支",
+  income:"収入",
+  expense:"支出",
+  addIncome:"+ 収入",
+  addExpense:"+ 支出",
+  amount:"金額（円）",
+  date:"日付",
+  category:"カテゴリー",
+  note:"メモ（任意）",
+  notePlaceholder:"内容を入力",
+  newTransaction:"新規記録",
+  editTransaction:"記録を編集",
+  save:"保存",
+  cancel:"キャンセル",
+  edit:"編集",
+  remove:"削除",
+  add:"追加",
+  expensesByCategory:"カテゴリー別支出",
+  transactions:"収支履歴",
+  data:"データ管理",
+  backup:"バックアップ",
+  restore:"データ復元",
+  emptyTransactions:"この月の収支記録はありません。",
+  emptyExpenses:"この月の支出記録はありません。",
+  balanceHint:"月間の収入から支出を引いた金額です。銀行口座の残高ではありません。",
+  privacy:"収支・カテゴリー・メモは端末内に保存されます。金融機関との連携や会員登録は不要です。",
+  backupHint:"ブラウザのデータを削除すると記録が失われる場合があります。定期的にバックアップしてください。",
+  manageCategories:"カテゴリーを編集",
+  closeCategories:"カテゴリー編集を閉じる",
+  categoryPlaceholder:"新しいカテゴリー名",
+  categoryHint:"自由に追加・名称変更・削除できます。削除したカテゴリーの過去の記録は残ります。",
+  noCategory:"カテゴリーなし",
+  noCategories:"カテゴリーがありません。",
+  categoryRequired:"カテゴリー名を入力してください。",
+  categoryExists:"同じ名前のカテゴリーがあります。",
+  categoryAdded:"カテゴリーを追加しました。",
+  categoryUpdated:"カテゴリーを更新しました。",
+  categoryDeleted:"カテゴリーを削除しました。",
+  categoryRestored:"カテゴリーを復元しました。",
+  confirmCategoryDelete:"このカテゴリーを削除しますか？過去の記録は残ります。",
+  confirmDelete:"この記録を削除しますか？",
+  confirmImport:"現在のデータをバックアップの内容に置き換えますか？",
+  saved:"記録を保存しました。",
+  updated:"記録を更新しました。",
+  deleted:"記録を削除しました。",
+  restored:"データを復元しました。",
+  invalidBackup:"無効なバックアップファイルです。",
+  invalidAmount:"1円以上の整数を入力してください。",
+  invalidDate:"有効な日付を入力してください。",
+  invalidCategory:"カテゴリーを選び直してください。",
+  recordLimit:"記録数の上限に達しました。",
+  storageError:"保存できませんでした。端末の保存設定を確認してください。",
+  storageLocked:"保存データを正常に読み込めませんでした。既存データへの上書きを停止しています。有効なバックアップから復元してください。",
+  light:"ライト",
+  dark:"ダーク",
+  previousMonth:"前の月",
+  followingMonth:"次の月",
+  selectMonth:"表示する月"
+ },
+ en:{
+  netCashFlow:"Net cash flow",
+  income:"Income",
+  expense:"Expenses",
+  addIncome:"+ Income",
+  addExpense:"+ Expense",
+  amount:"Amount (JPY)",
+  date:"Date",
+  category:"Category",
+  note:"Note (optional)",
+  notePlaceholder:"Add a note",
+  newTransaction:"New transaction",
+  editTransaction:"Edit transaction",
+  save:"Save",
+  cancel:"Cancel",
+  edit:"Edit",
+  remove:"Delete",
+  add:"Add",
+  expensesByCategory:"Expenses by category",
+  transactions:"Transactions",
+  data:"Data management",
+  backup:"Export backup",
+  restore:"Restore backup",
+  emptyTransactions:"No transactions this month.",
+  emptyExpenses:"No expenses this month.",
+  balanceHint:"Monthly income minus expenses. This is not your bank account balance.",
+  privacy:"Your transactions, categories and notes stay on this device. No bank connection or account required.",
+  backupHint:"Clearing browser data may erase your records. Export backups regularly.",
+  manageCategories:"Manage categories",
+  closeCategories:"Close category settings",
+  categoryPlaceholder:"New category name",
+  categoryHint:"Add, rename or delete categories freely. Deleting a category will not erase past transactions.",
+  noCategory:"No category",
+  noCategories:"No categories yet.",
+  categoryRequired:"Enter a category name.",
+  categoryExists:"A category with this name already exists.",
+  categoryAdded:"Category added.",
+  categoryUpdated:"Category updated.",
+  categoryDeleted:"Category deleted.",
+  categoryRestored:"Category restored.",
+  confirmCategoryDelete:"Delete this category? Past transactions will be kept.",
+  confirmDelete:"Delete this transaction?",
+  confirmImport:"Replace current data with this backup?",
+  saved:"Transaction saved.",
+  updated:"Transaction updated.",
+  deleted:"Transaction deleted.",
+  restored:"Backup restored.",
+  invalidBackup:"Invalid backup file.",
+  invalidAmount:"Enter a whole number of at least 1 yen.",
+  invalidDate:"Enter a valid date.",
+  invalidCategory:"Select a category again.",
+  recordLimit:"Transaction limit reached.",
+  storageError:"Unable to save. Check device storage settings.",
+  storageLocked:"Saved data could not be loaded. Overwriting has been disabled to protect existing data. Restore a valid backup.",
+  light:"Light",
+  dark:"Dark",
+  previousMonth:"Previous month",
+  followingMonth:"Next month",
+  selectMonth:"Select month"
+ }
+};
+
+function uid(){
+ return globalThis.crypto?.randomUUID?.()||
+ Date.now()+"-"+Math.random().toString(36).slice(2);
+}
+
+function defaults(){
+ return[
+  {id:"salary",type:"income",ja:"給与",en:"Salary",archived:false},
+  {id:"business",type:"income",ja:"事業・副収入",en:"Side income",archived:false},
+  {id:"gift",type:"income",ja:"贈与",en:"Gifts",archived:false},
+  {id:"income-other",type:"income",ja:"その他",en:"Other",archived:false},
+  {id:"food",type:"expense",ja:"食費",en:"Food",archived:false},
+  {id:"housing",type:"expense",ja:"住居費",en:"Housing",archived:false},
+  {id:"transport",type:"expense",ja:"交通費",en:"Transport",archived:false},
+  {id:"utilities",type:"expense",ja:"光熱・通信費",en:"Utilities",archived:false},
+  {id:"shopping",type:"expense",ja:"買い物",en:"Shopping",archived:false},
+  {id:"health",type:"expense",ja:"医療・健康",en:"Health",archived:false},
+  {id:"entertainment",type:"expense",ja:"娯楽",en:"Entertainment",archived:false},
+  {id:"education",type:"expense",ja:"教育・学習",en:"Education",archived:false},
+  {id:"subscriptions",type:"expense",ja:"サブスク",en:"Subscriptions",archived:false},
+  {id:"expense-other",type:"expense",ja:"その他",en:"Other",archived:false}
+ ];
+}
+
+function freshState(){
+ return{
+  schema:1,
+  lang:"ja",
+  theme:"dark",
+  categories:defaults(),
+  transactions:[]
+ };
+}
+
+function pad(n){
+ return String(n).padStart(2,"0");
+}
+
+function localDate(){
+ const d=new Date();
+ return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+}
+
+function validDate(s){
+ if(typeof s!=="string"||!/^\d{4}-\d{2}-\d{2}$/.test(s))return false;
+ const [y,m,d]=s.split("-").map(Number);
+ if(y<1900||y>9999||m<1||m>12||d<1)return false;
+ const check=new Date(y,m-1,d);
+ return check.getFullYear()===y&&check.getMonth()===m-1&&check.getDate()===d;
+}
+
+function validMonth(s){
+ return typeof s==="string"&&validDate(s+"-01");
+}
+
+function validId(id){
+ return typeof id==="string"&&id.length>0&&id.length<=100;
+}
+
+function validName(s){
+ return typeof s==="string"&&s.trim().length>0&&s.length<=50;
+}
+
+function validAmount(n){
+ return Number.isSafeInteger(n)&&n>=1&&n<=MAX_AMOUNT;
+}
+
+function clone(data){
+ return JSON.parse(JSON.stringify(data));
+}
+
+function validateState(data){
+ if(!data||
+ data.schema!==1||
+ !["ja","en"].includes(data.lang)||
+ !["dark","light"].includes(data.theme)||
+ !Array.isArray(data.categories)||
+ !Array.isArray(data.transactions)||
+ data.transactions.length>MAX_RECORDS){
+  throw new Error("Invalid state");
+ }
+
+ const categoryIds=new Set();
+
+ for(const c of data.categories){
+  if(!c||
+   !validId(c.id)||
+   c.id===NO_CATEGORY||
+   categoryIds.has(c.id)||
+   !types.includes(c.type)||
+   !validName(c.ja)||
+   !validName(c.en)||
+   typeof c.archived!=="boolean"){
+   throw new Error("Invalid category");
+  }
+  categoryIds.add(c.id);
+ }
+
+ const categoryMap=new Map(data.categories.map(c=>[c.id,c]));
+ const transactionIds=new Set();
+
+ for(const r of data.transactions){
+  if(!r||
+   !validId(r.id)||
+   transactionIds.has(r.id)||
+   !types.includes(r.type)||
+   !validAmount(r.amount)||
+   !validDate(r.date)||
+   typeof r.note!=="string"||
+   r.note.length>200||
+   !Number.isFinite(r.createdAt)||
+   !Number.isFinite(r.updatedAt)){
+   throw new Error("Invalid transaction");
+  }
+
+  if(r.category!==NO_CATEGORY){
+   const c=categoryMap.get(r.category);
+   if(!c||c.type!==r.type){
+    throw new Error("Invalid category reference");
+   }
+  }
+  transactionIds.add(r.id);
+ }
+
+ return{
+  schema:1,
+  lang:data.lang,
+  theme:data.theme,
+  categories:data.categories.map(c=>({
+   id:c.id,
+   type:c.type,
+   ja:c.ja,
+   en:c.en,
+   archived:c.archived
+  })),
+  transactions:data.transactions.map(r=>({
+   id:r.id,
+   type:r.type,
+   amount:r.amount,
+   date:r.date,
+   category:r.category,
+   note:r.note,
+   createdAt:r.createdAt,
+   updatedAt:r.updatedAt
+  }))
+ };
+}
+
+let state=freshState();
+let storageLocked=false;
+
+try{
+ const raw=localStorage.getItem(KEY);
+ if(raw!==null){
+  state=validateState(JSON.parse(raw));
+ }
+}catch(e){
+ storageLocked=true;
+}
+
+let selectedMonth=localDate().slice(0,7);
+let currentType="expense";
+let editingId=null;
+
+const t=key=>words[state.lang][key]||key;
+
+function toast(message){
+ const el=$("toast");
+ el.textContent=message;
+ el.style.display="block";
+ clearTimeout(toast.timer);
+ toast.timer=setTimeout(()=>{
+  el.style.display="none";
+ },2800);
+}
+
+function commit(next,allowRestore=false){
+ if(storageLocked&&!allowRestore){
+  toast(t("storageError"));
+  return false;
+ }
+
+ try{
+  const clean=validateState(next);
+  localStorage.setItem(KEY,JSON.stringify(clean));
+  state=clean;
+  if(allowRestore)storageLocked=false;
+  return true;
+ }catch(e){
+  toast(t("storageError"));
+  return false;
+ }
+}
+
+function node(tag,className,text){
+ const el=document.createElement(tag);
+ if(className)el.className=className;
+ if(text!==undefined)el.textContent=text;
+ return el;
+}
+
+function button(text,action,className=""){
+ const el=node("button",className,text);
+ el.type="button";
+ el.onclick=action;
+ return el;
+}
+
+function money(amount){
+ return new Intl.NumberFormat(
+  state.lang==="ja"?"ja-JP":"en-US",
+  {
+   style:"currency",
+   currency:"JPY",
+   maximumFractionDigits:0,
+   minimumFractionDigits:0
+  }
+ ).format(amount);
+}
+
+function dateText(s){
+ const [y,m,d]=s.split("-").map(Number);
+ return new Intl.DateTimeFormat(
+  state.lang==="ja"?"ja-JP":"en-US",
+  {year:"numeric",month:"short",day:"numeric"}
+ ).format(new Date(y,m-1,d));
+}
+
+function categoryName(id){
+ if(id===NO_CATEGORY)return t("noCategory");
+ const c=state.categories.find(item=>item.id===id);
+ return c?c[state.lang]:t("noCategory");
+}
+
+function activeCategories(type=currentType){
+ return state.categories.filter(c=>c.type===type&&!c.archived);
+}
+
+function normalizedName(name){
+ return name.trim().normalize("NFKC").toLowerCase();
+}
+
+function matches(c,name){
+ const key=normalizedName(name);
+ return normalizedName(c.ja)===key||
+ normalizedName(c.en)===key;
+}
+
+function monthRecords(){
+ return state.transactions.filter(r=>r.date.slice(0,7)===selectedMonth);
+}
+
+function sum(records){
+ return records.reduce((total,r)=>total+r.amount,0);
+}
+
+function moveMonth(delta){
+ const [y,m]=selectedMonth.split("-").map(Number);
+ const d=new Date(y,m-1+delta,1);
+ const next=d.getFullYear()+"-"+pad(d.getMonth()+1);
+ if(validMonth(next)){
+  selectedMonth=next;
+  renderDashboard();
+ }
+}
+
+function changeMonth(){
+ const value=$("monthPicker").value;
+ if(validMonth(value)){
+  selectedMonth=value;
+ }
+ renderDashboard();
+}
+
+function renderDashboard(){
+ $("monthPicker").value=selectedMonth;
+ $("prevMonth").disabled=selectedMonth==="1900-01";
+ $("nextMonth").disabled=selectedMonth==="9999-12";
+
+ const records=monthRecords();
+ const incomes=records.filter(r=>r.type==="income");
+ const expenses=records.filter(r=>r.type==="expense");
+ const income=sum(incomes);
+ const expense=sum(expenses);
+ const balance=income-expense;
+
+ $("incomeTotal").textContent=money(income);
+ $("expenseTotal").textContent=money(expense);
+ $("balance").textContent=money(balance);
+
+ $("balance").classList.toggle("income-color",balance>0);
+ $("balance").classList.toggle("expense-color",balance<0);
+
+ renderCategoryStats(expenses,expense);
+ renderTransactions(records);
+}
+
+function renderCategoryStats(expenses,total){
+ const container=$("categoryStats");
+ container.replaceChildren();
+
+ if(!total){
+  container.append(node("div","empty",t("emptyExpenses")));
+  return;
+ }
+
+ const groups=new Map();
+
+ for(const r of expenses){
+  groups.set(r.category,(groups.get(r.category)||0)+r.amount);
+ }
+
+ [...groups.entries()]
+ .sort((a,b)=>b[1]-a[1])
+ .forEach(([id,amount])=>{
+  const item=node("div","category-stat");
+  const top=node("div","category-stat-top");
+  const percent=amount/total*100;
+
+  const label=node("span","",categoryName(id));
+  const value=node("strong","",money(amount));
+
+  top.append(label,value);
+
+  const bar=node("div","bar");
+  const fill=node("div","bar-fill");
+  fill.style.width=percent+"%";
+  bar.append(fill);
+
+  const detail=node(
+   "div",
+   "hint",
+   new Intl.NumberFormat(
+    state.lang==="ja"?"ja-JP":"en-US",
+    {maximumFractionDigits:1}
+   ).format(percent)+"%"
+  );
+
+  item.append(top,bar,detail);
+  container.append(item);
+ });
+}
+
+function renderTransactions(records){
+ const container=$("transactions");
+ container.replaceChildren();
+
+ if(!records.length){
+  container.append(node("div","empty",t("emptyTransactions")));
+  return;
+ }
+
+ [...records]
+ .sort((a,b)=>b.date.localeCompare(a.date)||b.createdAt-a.createdAt)
+ .forEach(r=>{
+  const item=node("div","transaction");
+  const main=node("div","transaction-main");
+  const left=node("div");
+
+  left.append(
+   node("div","transaction-name",categoryName(r.category)),
+   node(
+    "div",
+    "transaction-detail",
+    dateText(r.date)+" · "+t(r.type)
+   )
+  );
+
+  if(r.note){
+   left.append(node("div","transaction-detail",r.note));
+  }
+
+  const amount=node(
+   "div",
+   "transaction-amount "+(r.type==="income"?"income-color":"expense-color"),
+   (r.type==="income"?"+":"−")+money(r.amount)
+  );
+
+  main.append(left,amount);
+
+  const actions=node("div","transaction-actions");
+  const editBtn=button(t("edit"),()=>editTransaction(r.id));
+  const deleteBtn=button(t("remove"),()=>deleteTransaction(r.id),"danger");
+
+  editBtn.disabled=storageLocked;
+  deleteBtn.disabled=storageLocked;
+
+  actions.append(editBtn,deleteBtn);
+  item.append(main,actions);
+  container.append(item);
+ });
+}
+
+function renderTypeButtons(){
+ for(const type of types){
+  const el=$(type+"Type");
+  const selected=type===currentType;
+  el.classList.toggle("selected",selected);
+  el.setAttribute("aria-pressed",String(selected));
+ }
+}
+
+function renderCategories(preferred=$("category").value){
+ const select=$("category");
+ select.replaceChildren();
+
+ const list=activeCategories();
+ const existing=state.transactions.find(r=>r.id===editingId);
+
+ if(existing&&existing.type===currentType){
+  const archived=state.categories.find(c=>
+   c.id===existing.category&&
+   c.type===currentType&&
+   c.archived
+  );
+
+  if(archived)list.push(archived);
+ }
+
+ for(const c of list){
+  const option=node("option","",c[state.lang]);
+  option.value=c.id;
+  select.append(option);
+ }
+
+ const none=node("option","",t("noCategory"));
+ none.value=NO_CATEGORY;
+ select.append(none);
+
+ if(preferred===NO_CATEGORY||list.some(c=>c.id===preferred)){
+  select.value=preferred;
+ }else{
+  select.value=list[0]?.id||NO_CATEGORY;
+ }
+
+ $("manageBtn").textContent=t(
+  $("categoryManager").hidden?
+  "manageCategories":"closeCategories"
+ );
+
+ if(!$("categoryManager").hidden){
+  renderCategoryEditor();
+ }
+}
+
+function renderCategoryEditor(){
+ const container=$("categoryEditor");
+ container.replaceChildren();
+
+ const categories=activeCategories();
+
+ if(!categories.length){
+  container.append(node("div","empty",t("noCategories")));
+ }
+
+ for(const c of categories){
+  const row=node("div","category-edit");
+  const input=node("input");
+
+  input.type="text";
+  input.maxLength=50;
+  input.value=c[state.lang];
+  input.setAttribute("aria-label",c[state.lang]);
+
+  const saveBtn=button(t("save"),()=>renameCategory(c.id,input.value));
+
+  const deleteBtn=button(
+   t("remove"),
+   ()=>deleteCategory(c.id),
+   "danger"
+  );
+
+  input.addEventListener("keydown",e=>{
+   if(e.key==="Enter"){
+    e.preventDefault();
+    renameCategory(c.id,input.value);
+   }
+  });
+
+  row.append(input,saveBtn,deleteBtn);
+  container.append(row);
+ }
+
+ $("newCategory").placeholder=t("categoryPlaceholder");
+ $("newCategory").setAttribute("aria-label",t("categoryPlaceholder"));
+}
+
+function toggleManager(){
+ if(storageLocked)return;
+ const manager=$("categoryManager");
+ manager.hidden=!manager.hidden;
+
+ $("manageBtn").setAttribute(
+  "aria-expanded",
+  String(!manager.hidden)
+ );
+
+ renderCategories();
+}
+
+function addCategory(){
+ if(storageLocked)return;
+
+ const input=$("newCategory");
+ const name=input.value.trim();
+
+ if(!validName(name)){
+  toast(t("categoryRequired"));
+  return;
+ }
+
+ if(activeCategories().some(c=>matches(c,name))){
+  toast(t("categoryExists"));
+  return;
+ }
+
+ const next=clone(state);
+
+ const archived=next.categories.find(c=>
+  c.type===currentType&&c.archived&&matches(c,name)
+ );
+
+ let id;
+ let message;
+
+ if(archived){
+  archived.archived=false;
+  id=archived.id;
+  message="categoryRestored";
+ }else{
+  id="custom-"+uid();
+
+  next.categories.push({
+   id,
+   type:currentType,
+   ja:name,
+   en:name,
+   archived:false
+  });
+
+  message="categoryAdded";
+ }
+
+ if(commit(next)){
+  input.value="";
+  renderCategories(id);
+  renderDashboard();
+  toast(t(message));
+ }
+}
+
+function renameCategory(id,value){
+ if(storageLocked)return;
+
+ const current=activeCategories().find(c=>c.id===id);
+ if(!current)return;
+
+ const name=value.trim();
+
+ if(!validName(name)){
+  toast(t("categoryRequired"));
+  return;
+ }
+
+ if(name===current[state.lang])return;
+
+ if(activeCategories().some(c=>c.id!==id&&matches(c,name))){
+  toast(t("categoryExists"));
+  return;
+ }
+
+ const selected=$("category").value;
+ const next=clone(state);
+ const target=next.categories.find(c=>c.id===id);
+
+ target.ja=name;
+ target.en=name;
+
+ if(commit(next)){
+  renderCategories(selected);
+  renderDashboard();
+  toast(t("categoryUpdated"));
+ }
+}
+
+function deleteCategory(id){
+ if(storageLocked)return;
+ if(!activeCategories().some(c=>c.id===id))return;
+ if(!confirm(t("confirmCategoryDelete")))return;
+
+ const selected=$("category").value;
+ const next=clone(state);
+
+ next.categories.find(c=>c.id===id).archived=true;
+
+ if(commit(next)){
+  renderCategories(selected===id?NO_CATEGORY:selected);
+  renderDashboard();
+  toast(t("categoryDeleted"));
+ }
+}
+
+function resetManager(){
+ $("categoryManager").hidden=true;
+ $("manageBtn").setAttribute("aria-expanded","false");
+ $("newCategory").value="";
+}
+
+function openForm(type){
+ if(storageLocked||!types.includes(type))return;
+
+ editingId=null;
+ currentType=type;
+
+ $("entryForm").reset();
+ resetManager();
+
+ const today=localDate();
+
+ $("entryDate").value=
+  selectedMonth===today.slice(0,7)?
+  today:selectedMonth+"-01";
+
+ $("entryCard").hidden=false;
+
+ renderForm();
+ renderCategories("");
+
+ $("entryCard").scrollIntoView({
+  behavior:"smooth",
+  block:"start"
+ });
+}
+
+function closeForm(){
+ $("entryCard").hidden=true;
+ $("entryForm").reset();
+ resetManager();
+ editingId=null;
+}
+
+function setType(type){
+ if(storageLocked||!types.includes(type))return;
+ if(currentType===type)return;
+
+ currentType=type;
+ $("newCategory").value="";
+
+ renderTypeButtons();
+ renderCategories("");
+}
+
+function renderForm(){
+ $("entryTitle").textContent=t(
+  editingId===null?"newTransaction":"editTransaction"
+ );
+
+ $("note").placeholder=t("notePlaceholder");
+ $("newCategory").placeholder=t("categoryPlaceholder");
+
+ renderTypeButtons();
+ renderCategories();
+}
+
+function editTransaction(id){
+ if(storageLocked)return;
+
+ const record=state.transactions.find(r=>r.id===id);
+ if(!record)return;
+
+ editingId=id;
+ currentType=record.type;
+
+ resetManager();
+
+ $("amount").value=record.amount;
+ $("entryDate").value=record.date;
+ $("note").value=record.note;
+ $("entryCard").hidden=false;
+
+ renderForm();
+ renderCategories(record.category);
+
+ $("entryCard").scrollIntoView({
+  behavior:"smooth",
+  block:"start"
+ });
+}
+
+function saveTransaction(event){
+ event.preventDefault();
+ if(storageLocked)return;
+
+ const amount=Number($("amount").value);
+ const date=$("entryDate").value;
+ const category=$("category").value;
+ const note=$("note").value.trim().slice(0,200);
+
+ if(!validAmount(amount)){
+  toast(t("invalidAmount"));
+  return;
+ }
+
+ if(!validDate(date)){
+  toast(t("invalidDate"));
+  return;
+ }
+
+ if(category!==NO_CATEGORY){
+  const c=state.categories.find(item=>
+   item.id===category&&item.type===currentType
+  );
+
+  const original=state.transactions.find(r=>r.id===editingId);
+
+  if(!c||(c.archived&&original?.category!==c.id)){
+   toast(t("invalidCategory"));
+   return;
+  }
+ }
+
+ const next=clone(state);
+ const now=Date.now();
+ const isEditing=editingId!==null;
+
+ if(isEditing){
+  const index=next.transactions.findIndex(r=>r.id===editingId);
+  if(index<0)return;
+
+  next.transactions[index]={
+   ...next.transactions[index],
+   type:currentType,
+   amount,
+   date,
+   category,
+   note,
+   updatedAt:now
+  };
+ }else{
+  if(next.transactions.length>=MAX_RECORDS){
+   toast(t("recordLimit"));
+   return;
+  }
+
+  next.transactions.push({
+   id:uid(),
+   type:currentType,
+   amount,
+   date,
+   category,
+   note,
+   createdAt:now,
+   updatedAt:now
+  });
+ }
+
+ if(commit(next)){
+  selectedMonth=date.slice(0,7);
+  closeForm();
+  renderDashboard();
+  toast(t(isEditing?"updated":"saved"));
+ }
+}
+
+function deleteTransaction(id){
+ if(storageLocked)return;
+ if(!state.transactions.some(r=>r.id===id))return;
+ if(!confirm(t("confirmDelete")))return;
+
+ const next=clone(state);
+ next.transactions=next.transactions.filter(r=>r.id!==id);
+
+ if(commit(next)){
+  if(editingId===id)closeForm();
+  renderDashboard();
+  toast(t("deleted"));
+ }
+}
+
+function toggleLang(){
+ const next=clone(state);
+ next.lang=state.lang==="ja"?"en":"ja";
+
+ if(commit(next))render();
+}
+
+function toggleTheme(){
+ const next=clone(state);
+ next.theme=state.theme==="dark"?"light":"dark";
+
+ if(commit(next))render();
+}
+
+function backupStamp(){
+ const d=new Date();
+
+ return d.getFullYear()+"-"+
+ pad(d.getMonth()+1)+"-"+
+ pad(d.getDate())+"-"+
+ pad(d.getHours())+
+ pad(d.getMinutes())+
+ pad(d.getSeconds());
+}
+
+function exportData(){
+ if(storageLocked){
+  toast(t("storageError"));
+  return;
+ }
+
+ const data={
+  app:"MONEY OS",
+  version:VERSION,
+  exportedAt:new Date().toISOString(),
+  data:clone(state)
+ };
+
+ const blob=new Blob(
+  [JSON.stringify(data,null,2)],
+  {type:"application/json"}
+ );
+
+ const url=URL.createObjectURL(blob);
+ const a=document.createElement("a");
+
+ a.href=url;
+ a.download="money-os-backup-"+backupStamp()+".json";
+
+ document.body.append(a);
+ a.click();
+ a.remove();
+
+ setTimeout(()=>URL.revokeObjectURL(url),3000);
+}
+
+async function importData(event){
+ const file=event.target.files[0];
+ event.target.value="";
+ if(!file)return;
+
+ try{
+  const backup=JSON.parse(await file.text());
+
+  if(backup.app!=="MONEY OS"||!backup.data){
+   throw new Error("Invalid backup");
+  }
+
+  const next=validateState(backup.data);
+
+  if(!confirm(t("confirmImport")))return;
+
+  if(commit(next,true)){
+   closeForm();
+   selectedMonth=localDate().slice(0,7);
+   render();
+   toast(t("restored"));
+  }
+ }catch(e){
+  toast(t("invalidBackup"));
+ }
+}
+
+function render(){
+ document.documentElement.lang=state.lang;
+ document.body.classList.toggle("light",state.theme==="light");
+
+ document.querySelector('meta[name="theme-color"]').content=
+  state.theme==="light"?"#f4f5f7":"#0c1421";
+
+ $("langBtn").textContent=state.lang==="ja"?"EN":"JP";
+
+ $("themeBtn").textContent=
+  state.theme==="dark"?t("light"):t("dark");
+
+ document.querySelectorAll("[data-t]").forEach(el=>{
+  el.textContent=t(el.dataset.t);
+ });
+
+ $("prevMonth").setAttribute("aria-label",t("previousMonth"));
+ $("nextMonth").setAttribute("aria-label",t("followingMonth"));
+ $("monthPicker").setAttribute("aria-label",t("selectMonth"));
+
+ $("storageWarning").hidden=!storageLocked;
+ $("storageWarning").textContent=t("storageLocked");
+
+ $("addIncomeBtn").disabled=storageLocked;
+ $("addExpenseBtn").disabled=storageLocked;
+ $("exportBtn").disabled=storageLocked;
+ $("langBtn").disabled=storageLocked;
+ $("themeBtn").disabled=storageLocked;
+
+ if(!$("entryCard").hidden){
+  renderForm();
+ }
+
+ renderDashboard();
+}
+
+$("entryForm").addEventListener("submit",saveTransaction);
+
+$("newCategory").addEventListener("keydown",event=>{
+ if(event.key==="Enter"){
+  event.preventDefault();
+  addCategory();
+ }
+});
+
+$("importFile").addEventListener("change",importData);
+
+render();
+</script>
+</body>
+</html>
